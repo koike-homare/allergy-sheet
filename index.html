@@ -860,7 +860,7 @@ table.rv textarea{min-height:32px;box-sizing:border-box;padding:5px;display:bloc
     <button type="button" class="btn sm" id="open-settings" hidden>共通設定</button>
     <button type="button" class="btn sm" id="open-admin" hidden>管理者専用</button>
     <button type="button" class="btn sm" id="logout" hidden>ログアウト</button>
-    <div id="app-ver" style="font-size:11px;opacity:.6;text-align:center;margin-top:6px;letter-spacing:.03em">T-CORE Version 338</div>
+    <div id="app-ver" style="font-size:11px;opacity:.6;text-align:center;margin-top:6px;letter-spacing:.03em">T-CORE Version 339</div>
   </header>
   <main id="app" class="stack"><div class="empty">読み込み中…</div></main>
 </div>
@@ -10920,7 +10920,7 @@ let trpMode = "税抜"; // 作っている資料の税区分（ページの見�
 const trpF = (src, mode) => (!src || src === mode ? 1 : mode === "税抜" ? 1 / 1.1 : 1.1); // Myレポートの金額をそろえる倍率
 function trpData(M, mode = "税抜") {
   const monTax = ((S.tr.get("monthly") || {}).cond || {}).tax || "", conv1 = (r, f, ks) => { const o = { ...r }; for (const k of ks) if (o[k] != null) o[k] *= f; return o; };
-  const mon0 = (S.tr.get("monthly") || {}).rows || {}, mon = Object.fromEntries(Object.entries(mon0).map(([k, r]) => [k, ({ ...conv1(r, trpF(r.tax || monTax, mode), ["y", "dc", "dx", "ic", "ix"]), bud: r.bud == null ? null : r.bud * trpF("税込", mode) })])); // 予算はトラベルダインに税込で登録してある（出力の表示設定に関係なく同じ数字）ので、税込として換算する
+  const mon0 = (S.tr.get("monthly") || {}).rows || {}, mon = Object.fromEntries(Object.entries(mon0).map(([k, r]) => [k, ({ ...conv1(r, trpF(r.tax || monTax, mode), ["y", "dc", "dx", "ic", "ix"]), bud: r.bud == null ? null : r.bud * trpF(r.tax || monTax, mode) })])); // 予算も実績と同じく、取り込むときに選んだ税区分（税込のデータ／税抜のデータ）として扱う
   const Y = M.slice(0, 4), rows = Object.values(mon).filter((r) => r.m.startsWith(Y)).sort((a, b) => a.m.localeCompare(b.m));
   const py = (r) => (r && r.yoy ? r.y / (r.yoy / 100) : null), cm = mon[M] || null, ytd = rows.filter((r) => r.m <= M), sum = (xs, f) => xs.reduce((a, r) => a + (f(r) || 0), 0);
   const whole = { cm, rows, M, Y, cur: { bud: cm && cm.bud, y: cm && cm.y, py: py(cm) }, ytd: { bud: sum(ytd, (r) => r.bud), y: sum(ytd, (r) => r.y), py: sum(ytd, py) }, py, tax: [...new Set(rows.map((r) => r.tax || monTax || ""))] };
@@ -10990,7 +10990,6 @@ function trpTitle(M, D, rep) {
     h("div", { style: `font-size:26px;font-weight:700;color:${TRP.ac}`, text: `${trpYm(M)}度` }),
     h("div", { style: `height:2px;background:${TRP.line};margin:28px 0 18px;width:520px` }),
     h("div", { style: "font-size:14px;line-height:2" }, h("div", { text: `対象：${trpYm(M)}（年累計は ${M.slice(0, 4)}年1月〜${+M.slice(5)}月）` }), h("div", { text: "内容：全体実績・店舗別実績・価格帯別コース出数と追加売上・国別実績・旅行会社別実績・シリーズ案件の分析" }), h("div", { style: "font-weight:700", text: `金額はすべて${md}です。` }),
-      md === "税抜" ? h("div", { style: `color:${TRP.mut};font-size:12px`, text: "※ 予算は税込で登録されているため、÷1.1で税抜に換算しています。" }) : null,
       cv.length ? h("div", { style: `color:${TRP.mut};font-size:12px`, text: `※ Myレポート（${[...new Set(cv)].join("・")}）の金額を${how}で${md}に換算しています。` }) : null),
     h("div", { style: "position:absolute;right:90px;bottom:60px;text-align:right;font-size:14px;line-height:1.8" }, h("div", { style: "font-weight:700;font-size:16px", text: "株式会社HASSIN 観光事業部" }), h("div", { text: `作成日 ${new Date().toLocaleDateString("ja-JP")}` })));
 }
